@@ -1,5 +1,6 @@
 #!/bin/bash
 INCIDENT_LIST=()
+INCIDENT_SOLVED_LIST=()
 declare -A INCIDENT_NAME
 declare -A INCIDENT_START_TIME
 declare -A INCIDENT_END_TIME
@@ -41,12 +42,17 @@ for incident_dir in incidents/*; do
     echo "Incident ${key} is not a valid incident." >&2
   fi
 
-  INCIDENT_LIST+=("${key}")
+  if [[ -f ${incident_dir}/end ]]; then
+    INCIDENT_SOLVED_LIST+=("${key}")
+  else
+    INCIDENT_LIST+=("${key}")
+  fi
   INCIDENT_NAME+=(["${key}"]="${name:-${key}}")
   INCIDENT_START_TIME+=(["${key}"]="${start}")
   INCIDENT_END_TIME+=(["${key}"]="${end}")
 done
 
+INCIDENT_LIST+=("${INCIDENT_SOLVED_LIST[@]}")
 DURATION_KEYS=(hour min sec)
 
 INCIDENT_HTML_LIST=
